@@ -1,0 +1,7 @@
+# A2S - Abstraction-to-Science Translation Pipeline
+# All dependencies are Python standard library modules:
+#   asyncio, hashlib, json, logging, dataclasses, pathlib,
+#   typing, enum, re, argparse, time
+#
+# No third-party packages required.
+# Python >= 3.8 recommended (dataclasses, asyncio support).
