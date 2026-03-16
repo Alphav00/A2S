@@ -17,6 +17,12 @@ from enum import Enum
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+class PipelineEncoder(json.JSONEncoder):
+    def default(self, obj):
+        if isinstance(obj, Enum):
+            return obj.value
+        return super().default(obj)
+
 class OptimizationStatus(Enum):
     QUALITY_CHECKED = "quality_verified"
     REFINED = "refined_for_production"
@@ -203,7 +209,7 @@ class OptimizationLayerProcessor:
 
         with open(chunk_filename, 'w', encoding='utf-8') as f:
             f.write("---OPTIMIZATION_LAYER_METADATA---\n")
-            f.write(json.dumps(optimization_metadata.__dict__, indent=2, ensure_ascii=False) + "\n")
+            f.write(json.dumps(optimization_metadata.__dict__, indent=2, ensure_ascii=False, cls=PipelineEncoder) + "\n")
             f.write("---VALIDATION_RESULTS---\n")
             f.write(json.dumps(validation_results, indent=2) + "\n")
             f.write("---REFINED_DEFINITIONS---\n")

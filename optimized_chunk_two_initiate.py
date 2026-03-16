@@ -17,6 +17,12 @@ from enum import Enum
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+class PipelineEncoder(json.JSONEncoder):
+    def default(self, obj):
+        if isinstance(obj, Enum):
+            return obj.value
+        return super().default(obj)
+
 class TranslationStatus(Enum):
     MAPPED = "conceptually_mapped"
     OPERATIONALIZED = "operationally_defined"
@@ -172,7 +178,7 @@ class TranslationLayerProcessor:
 
         with open(chunk_filename, 'w', encoding='utf-8') as f:
             f.write("---TRANSLATION_LAYER_METADATA---\n")
-            f.write(json.dumps(translation_metadata.__dict__, indent=2, ensure_ascii=False) + "\n")
+            f.write(json.dumps(translation_metadata.__dict__, indent=2, ensure_ascii=False, cls=PipelineEncoder) + "\n")
             f.write("---CONCEPTUAL_MAPPINGS---\n")
             f.write(json.dumps(operational_defs, indent=2) + "\n")
             f.write("---PROCESSED_CONTENT_BOUNDARY---\n")

@@ -17,6 +17,12 @@ from enum import Enum
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+class PipelineEncoder(json.JSONEncoder):
+    def default(self, obj):
+        if isinstance(obj, Enum):
+            return obj.value
+        return super().default(obj)
+
 class ProcessingStatus(Enum):
     INITIALIZED = "initialized"
     VALIDATED = "validated"
@@ -145,7 +151,7 @@ class RefinedChunkInitiator:
 
         with open(chunk_filename, 'w', encoding='utf-8') as f:
             f.write("---CLAUDE_OPTIMIZED_METADATA---\n")
-            f.write(json.dumps(metadata.__dict__, indent=2, ensure_ascii=False) + "\n")
+            f.write(json.dumps(metadata.__dict__, indent=2, ensure_ascii=False, cls=PipelineEncoder) + "\n")
             f.write("---SEMANTIC_CONTENT_BOUNDARY---\n")
             f.write(segment_data['content'])
             f.write("\n---END_SEGMENT---\n")

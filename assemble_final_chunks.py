@@ -32,7 +32,7 @@ class FinalAssemblyProcessor:
 
         # Verify required stages
         required_stages = ["processing_pipeline", "translation_completed", "optimization_completed"]
-        stages_completed = [key for key in required_stages if any(key in manifest.values() for manifest in manifests.values())]
+        stages_completed = [key for key in required_stages if any(key in manifest for manifest in manifests.values())]
 
         if len(stages_completed) != len(required_stages):
             logger.error(f"Incomplete processing chain. Completed: {stages_completed}")
